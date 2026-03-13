@@ -1,0 +1,12 @@
+secrets:
+  DISCORD_TOKEN:
+    file: ./token
+services:
+  peoplebot:
+    image: peoplebot
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    environment:
+      NODE_ENV: production
+    secrets: ['DISCORD_TOKEN']
