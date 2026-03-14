@@ -1,7 +1,7 @@
 import { Client, Events, GatewayIntentBits } from 'discord.js';
-import {open} from "node:fs/promises"
+import { open } from "node:fs/promises"
 
-const client = new Client({intents: [GatewayIntentBits.GuildMembers]})
+const client = new Client({ intents: [GatewayIntentBits.GuildMembers] })
 
 let roleID = "1428917321916878918";
 
@@ -20,17 +20,22 @@ client.on(Events.GuildMemberAdd, member => {
     });
 });
 
-let token = process.env.token | await readSecretToken();
+(async () => {
+    readSecretToken().then(token => {
+        if (token === undefined || token.length === 0) {
+            console.error("No Login Token given!");
+            process.exit();
+        }
+        console.log(`The login token: ${token}`);
 
-if (token === undefined || token.length === 0) {
-    console.error("No Login Token given!");
-    process.exit();
-}
-
+        client.login(token)
+    });
+})();
 
 async function readSecretToken() {
-    let tokenFile = await open('/run/secrets/DISCORD_TOKEN')
-    return await tokenFile.readLines()
+    let tokenFile = await open('/run/secrets/DISCORD_TOKEN');
+    for await (const line of tokenFile.readLines()) {
+        console.log(line);
+        return line;
+    }
 }
-
-client.login(token)
